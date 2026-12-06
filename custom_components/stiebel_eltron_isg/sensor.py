@@ -2107,8 +2107,13 @@ def _fault_status(api: Any) -> bool | None:
     return status
 
 
+@dataclass(frozen=True, kw_only=True)
+class Wpm2ClockEntityDescription(SensorEntityDescription):
+    """Description for a composite calendar value without one register accessor."""
+
+
 WPM2_CLOCK_SENSOR_TYPES = [
-    SensorEntityDescription(key="wpm2_clock", translation_key="wpm2_clock")
+    Wpm2ClockEntityDescription(key="wpm2_clock", translation_key="wpm2_clock")
 ]
 
 
