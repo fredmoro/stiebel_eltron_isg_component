@@ -5,11 +5,13 @@
                 "description": "Enter the connection details for your Stiebel Eltron ISG heat pump.",
                 "data": {
                     "host": "The IP address of the Stiebel Eltron ISG",
-                    "port": "The TCP port of the Stiebel Eltron ISG (e.g. 502)"
+                    "port": "The TCP port of the Stiebel Eltron ISG (e.g. 502)",
+                    "wpm2_local_registers": "Enable custom WPM-2 registers (modified ISG only)"
                 },
                 "data_description": {
                     "host": "The IP address or hostname of the Stiebel Eltron ISG web server.",
-                    "port": "The Modbus TCP port of the ISG (default: 502)."
+                    "port": "The Modbus TCP port of the ISG (default: 502).",
+                    "wpm2_local_registers": "Opt in to the nonstandard 9000-series map and clock control documented in this branch. Leave disabled on factory firmware."
                 }
             },
             "discovery_confirm": {
@@ -19,11 +21,13 @@
                 "description": "Update the connection details for your Stiebel Eltron ISG heat pump.",
                 "data": {
                     "host": "Host",
-                    "port": "Port"
+                    "port": "Port",
+                    "wpm2_local_registers": "Enable custom WPM-2 registers (modified ISG only)"
                 },
                 "data_description": {
                     "host": "The IP address or hostname of the Stiebel Eltron ISG web server.",
-                    "port": "The Modbus TCP port of the ISG (default: 502)."
+                    "port": "The Modbus TCP port of the ISG (default: 502).",
+                    "wpm2_local_registers": "Opt in to the nonstandard 9000-series map and clock control documented in this branch. Leave disabled on factory firmware."
                 }
             }
         },
@@ -566,6 +570,75 @@
             },
             "wpm2_bus": {
                 "name": "WPM-2 CAN bus status"
+            },
+            "wpm2_fek_humidity": {
+                "name": "FEK humidity"
+            },
+            "wpm2_frost_temperature": {
+                "name": "Frost protection temperature"
+            },
+            "wpm2_hp_outdoor_temperature": {
+                "name": "HP outdoor temperature"
+            },
+            "wpm2_evaporator_temperature": {
+                "name": "Evaporator temperature"
+            },
+            "wpm2_recuperator_temperature": {
+                "name": "Recuperator temperature"
+            },
+            "wpm2_injection_temperature": {
+                "name": "Intermediate injection temperature"
+            },
+            "wpm2_defrost_runtime": {
+                "name": "Defrost runtime"
+            },
+            "wpm2_heating_wh": {
+                "name": "Heating daily Wh remainder"
+            },
+            "wpm2_dhw_wh": {
+                "name": "DHW daily Wh remainder"
+            },
+            "wpm2_heating_consumed_wh": {
+                "name": "Heating electricity daily Wh remainder"
+            },
+            "wpm2_dhw_consumed_wh": {
+                "name": "DHW electricity daily Wh remainder"
+            },
+            "wpm2_evu_raw": {
+                "name": "EVU status raw"
+            },
+            "wpm2_pumps_raw": {
+                "name": "Pump status raw"
+            },
+            "wpm2_hp_switch_raw": {
+                "name": "HP switch status raw"
+            },
+            "wpm2_wpm_version": {
+                "name": "WPM version"
+            },
+            "wpm2_iws_version": {
+                "name": "IWS version"
+            },
+            "wpm2_clock_day": {
+                "name": "WPM clock day"
+            },
+            "wpm2_clock_month": {
+                "name": "WPM clock month"
+            },
+            "wpm2_clock_year": {
+                "name": "WPM clock year (00–99)"
+            },
+            "wpm2_clock_hour": {
+                "name": "WPM clock hour"
+            },
+            "wpm2_clock_minute": {
+                "name": "WPM clock minute"
+            },
+            "wpm2_profile_signature": {
+                "name": "Local map model"
+            },
+            "wpm2_clock": {
+                "name": "WPM II clock"
             }
         },
         "binary_sensor": {
@@ -922,6 +995,9 @@
         "button": {
             "reset_heatpump": {
                 "name": "Reset Heatpump"
+            },
+            "wpm2_sync_clock": {
+                "name": "Synchronize WPM II clock"
             }
         },
         "select": {

@@ -12,6 +12,7 @@ from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -32,6 +33,7 @@ from .coordinator import CONTROLLER_FAMILIES
 _LOGGER = logging.getLogger(__name__)
 
 STEP_USER_DATA_SCHEMA = probatio.Schema({
+    probatio.Optional("wpm2_local_registers", default=False): BooleanSelector(),
     probatio.Required(CONF_HOST): TextSelector(),
     probatio.Required(CONF_PORT, default=DEFAULT_PORT): probatio.All(
         NumberSelector(
@@ -225,6 +227,9 @@ class StiebelEltronConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_update_reload_and_abort(
                     config_entry,
                     data_updates={
+                        "wpm2_local_registers": user_input.get(
+                            "wpm2_local_registers", False
+                        ),
                         CONF_HOST: user_input[CONF_HOST],
                         CONF_PORT: user_input[CONF_PORT],
                     },

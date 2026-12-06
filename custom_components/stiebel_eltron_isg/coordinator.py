@@ -7,11 +7,12 @@ https://github.com/pail23/stiebel_eltron_isg
 import asyncio
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import Enum
 import logging
 from math import isfinite
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -25,6 +26,7 @@ from pystiebeleltron import ControllerModel
 from pystiebeleltron.lwz import LwzStiebelEltronAPI
 from pystiebeleltron.wpm import WpmStiebelEltronAPI
 from pystiebeleltron.wpm2 import Wpm2StiebelEltronAPI
+from pystiebeleltron.wpm2_clock import clock_datetime, clock_write_plan
 from pystiebeleltron.wpm3i import Wpm3iStiebelEltronAPI
 
 from custom_components.stiebel_eltron_isg.const import (
@@ -114,11 +116,15 @@ class StiebelEltronApi(Protocol):
 
 
 def create_api(
-    family: ControllerFamily, unit: ModbusUnit, model: ControllerModel | None = None
+    family: ControllerFamily,
+    unit: ModbusUnit,
+    model: ControllerModel | None = None,
+    *,
+    local_registers: bool = False,
 ) -> StiebelEltronApi:
     """Return the library client that reads a family's register layout."""
     if model is ControllerModel.WPM_2:
-        return Wpm2StiebelEltronAPI(unit)
+        return Wpm2StiebelEltronAPI(unit, local_registers=local_registers)
     if family is ControllerFamily.WPM_3I:
         return Wpm3iStiebelEltronAPI(unit)
     if family is ControllerFamily.WPM:
@@ -390,3 +396,58 @@ class StiebelEltronDataCoordinator(DataUpdateCoordinator[None]):
         await self.write_component_value(
             "system_parameters", "reset", RESET_VALUES[self.family]
         )
+
+    @property
+    def wpm2_clock_write_available(self) -> bool:
+        """Require a detected local write map and a ready CAN bus."""
+        return (
+            self.model is ControllerModel.WPM_2
+            and self.last_update_success
+            and self.offers_component("wpm2_clock_control")
+            and self.get_value(lambda api: api.wpm2_clock_control.profile_signature)
+            == 165
+            and self.get_value(lambda api: api.system_state.bus_status) == 0
+        )
+
+    async def async_sync_wpm2_clock(self) -> None:
+        """Copy HA time to the WPM clock and verify it through INPUT registers."""
+        if not isinstance(self._api, Wpm2StiebelEltronAPI):
+            raise HomeAssistantError("Clock synchronization requires WPM-2")
+        zone = ZoneInfo(self.hass.config.time_zone)
+        async with self.write_lock:
+            await self.async_refresh()
+            if not self.wpm2_clock_write_available:
+                raise HomeAssistantError(
+                    "WPM-2 clock write map is unavailable or CAN is not ready"
+                )
+            target = datetime.now(zone).replace(tzinfo=None)
+            if not 2024 <= target.year <= 2099:
+                raise HomeAssistantError(
+                    "HA system date is outside the supported clock range"
+                )
+            if target.second > 50:
+                await asyncio.sleep(61 - target.second)
+                target = datetime.now(zone).replace(tzinfo=None)
+            local = self._api.wpm2_local
+            current = clock_datetime([
+                getattr(local, "clock_" + field)
+                for field in ("year", "month", "day", "hour", "minute")
+            ])
+            for field, value in clock_write_plan(current, target):
+                await self.write_component_value("wpm2_clock_control", field, value)
+                await asyncio.sleep(0.25)
+            await asyncio.sleep(2)
+            await self.async_refresh()
+            observed = clock_datetime([
+                getattr(local, "clock_" + field)
+                for field in ("year", "month", "day", "hour", "minute")
+            ])
+            now = datetime.now(zone).replace(tzinfo=None)
+            if (
+                not self.last_update_success
+                or observed is None
+                or abs((observed - now).total_seconds()) >= 120
+            ):
+                raise HomeAssistantError(
+                    "Clock writes were sent but readback did not confirm synchronization"
+                )

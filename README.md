@@ -446,3 +446,38 @@ with the unmodified PyPI 0.11.0 library.
 Public evidence consists of register addresses, representative scalar values
 and synthetic tests. No vendor firmware, object databases, credentials,
 full diagnostics, or private network configuration are included.
+
+
+### Experimental local register and clock extension
+
+The `codex/wpm2-local-clock` branch additionally preserves the local firmware
+extension. It is not part of the factory-support proposal. Enable **custom
+WPM-2 registers** in the integration's connection/reconfigure form only after
+installing the matching map. The library defaults `local_registers=False`;
+factory installations never probe these nonstandard addresses.
+
+Input 9000–9021 exposes humidity, internal temperatures, defrost runtime,
+daily Wh remainders, raw status words, firmware versions and calendar fields.
+The last register must read 165 before local sensor values are shown.
+Holding 9000–9004 maps day/month/year/hour/minute; holding 9005 is a read-only
+model signature. Identical numeric input/holding addresses are different
+Modbus spaces. The clock button is unavailable without holding signature 165,
+a ready CAN bus and a successful poll. It uses **Home Assistant's configured
+timezone**, validates the target year, writes a safe calendar sequence, then
+verifies input readback. The sequence is not atomic. No periodic clock writes
+are enabled by this branch.
+
+Clock synchronization was manually confirmed on the original local build by
+the device owner. This forward port to current upstream and arbitrary HA
+timezones has not been installed on the live device. Clock/extra-register
+support remains experimental and requires separate maintainer discussion.
+New translation keys exist in every supported file; new labels currently use
+English fallback text and need native-language review.
+
+Validation: the portable library suite and integration Ruff/mypy checks run
+locally. Full Home Assistant tests require Linux (`fcntl` is unavailable on
+Windows). The development workflow checks out the matching library branch and
+runs the full HA tests on Ubuntu. An unpublished library dependency prevents
+this from being a regular release until the library/core release process is
+complete. Existing production files and the running HA are not changed by
+preparing these Git branches.

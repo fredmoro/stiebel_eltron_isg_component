@@ -42,6 +42,21 @@ async def async_setup_entry(
     """Set up the button platform."""
     coordinator = entry.runtime_data
     if coordinator.model is ControllerModel.WPM_2:
+        if entry.data.get("wpm2_local_registers", False):
+            async_add_devices([
+                Wpm2ClockSyncButton(
+                    coordinator,
+                    entry,
+                    StiebelEltronISGButtonDescription(
+                        key="wpm2_sync_clock",
+                        translation_key="wpm2_sync_clock",
+                        icon="mdi:clock-sync-outline",
+                        press_action=lambda coordinator: (
+                            coordinator.async_sync_wpm2_clock()
+                        ),
+                    ),
+                )
+            ])
         return
 
     async_add_devices(
@@ -73,3 +88,12 @@ class StiebelEltronISGButtonEntity(StiebelEltronISGEntity, ButtonEntity):
     def available(self) -> bool:
         """Follow connectivity without requiring a data field like other entities."""
         return self.coordinator.last_update_success
+
+
+class Wpm2ClockSyncButton(StiebelEltronISGButtonEntity):
+    """Offer clock writes only after the configured local map is detected."""
+
+    @property
+    def available(self) -> bool:
+        """Require both a matching write-map signature and a ready CAN bus."""
+        return self.coordinator.wpm2_clock_write_available

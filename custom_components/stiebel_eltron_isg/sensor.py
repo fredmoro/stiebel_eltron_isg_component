@@ -1,6 +1,7 @@
 """Sensor platform for stiebel_eltron_isg."""
 
 from dataclasses import dataclass, replace
+from datetime import datetime
 from math import isfinite
 from typing import Any
 
@@ -24,6 +25,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pystiebeleltron import ControllerModel
+from pystiebeleltron.wpm2_clock import clock_datetime
 
 from .const import (
     ACTIVE_ERROR,
@@ -1491,6 +1493,247 @@ LWZ_SENSOR_TYPES = (
 )
 
 
+WPM2_LOCAL_SENSOR_TYPES = [
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_fek_humidity",
+        translation_key="wpm2_fek_humidity",
+        native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.fek_humidity
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_frost_temperature",
+        translation_key="wpm2_frost_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.frost_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_hp_outdoor_temperature",
+        translation_key="wpm2_hp_outdoor_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.hp_outdoor_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_evaporator_temperature",
+        translation_key="wpm2_evaporator_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.evaporator_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_recuperator_temperature",
+        translation_key="wpm2_recuperator_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.recuperator_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_injection_temperature",
+        translation_key="wpm2_injection_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.injection_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_defrost_runtime",
+        translation_key="wpm2_defrost_runtime",
+        native_unit_of_measurement="h",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.defrost_runtime
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_heating_wh",
+        translation_key="wpm2_heating_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.heating_wh
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_dhw_wh",
+        translation_key="wpm2_dhw_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.dhw_wh if api.wpm2_local.profile_signature == 165 else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_heating_consumed_wh",
+        translation_key="wpm2_heating_consumed_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.heating_consumed_wh
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_dhw_consumed_wh",
+        translation_key="wpm2_dhw_consumed_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.dhw_consumed_wh
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_evu_raw",
+        translation_key="wpm2_evu_raw",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.evu_raw if api.wpm2_local.profile_signature == 165 else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_pumps_raw",
+        translation_key="wpm2_pumps_raw",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.pumps_raw
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_hp_switch_raw",
+        translation_key="wpm2_hp_switch_raw",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.hp_switch_raw
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_wpm_version",
+        translation_key="wpm2_wpm_version",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.wpm_version
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_iws_version",
+        translation_key="wpm2_iws_version",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.iws_version
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_day",
+        translation_key="wpm2_clock_day",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_day
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_month",
+        translation_key="wpm2_clock_month",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_month
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_year",
+        translation_key="wpm2_clock_year",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_year
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_hour",
+        translation_key="wpm2_clock_hour",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_hour
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_minute",
+        translation_key="wpm2_clock_minute",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_minute
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_profile_signature",
+        translation_key="wpm2_profile_signature",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.profile_signature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+]
+
 WPM2_DIAGNOSTIC_SENSOR_TYPES = [
     create_runtime_entity_description(NHZ_1_RUNTIME, lambda api: api.energy_data.nhz_1),
     create_runtime_entity_description(NHZ_2_RUNTIME, lambda api: api.energy_data.nhz_2),
@@ -1508,6 +1751,247 @@ WPM2_DIAGNOSTIC_SENSOR_TYPES = [
         translation_key="wpm2_bus",
         entity_category=EntityCategory.DIAGNOSTIC,
         modbus_register=lambda api: api.system_state.bus_status,
+    ),
+]
+
+WPM2_LOCAL_SENSOR_TYPES = [
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_fek_humidity",
+        translation_key="wpm2_fek_humidity",
+        native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.fek_humidity
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_frost_temperature",
+        translation_key="wpm2_frost_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.frost_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_hp_outdoor_temperature",
+        translation_key="wpm2_hp_outdoor_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.hp_outdoor_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_evaporator_temperature",
+        translation_key="wpm2_evaporator_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.evaporator_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_recuperator_temperature",
+        translation_key="wpm2_recuperator_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.recuperator_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_injection_temperature",
+        translation_key="wpm2_injection_temperature",
+        native_unit_of_measurement="°C",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.injection_temperature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_defrost_runtime",
+        translation_key="wpm2_defrost_runtime",
+        native_unit_of_measurement="h",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.defrost_runtime
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_heating_wh",
+        translation_key="wpm2_heating_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.heating_wh
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_dhw_wh",
+        translation_key="wpm2_dhw_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.dhw_wh if api.wpm2_local.profile_signature == 165 else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_heating_consumed_wh",
+        translation_key="wpm2_heating_consumed_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.heating_consumed_wh
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_dhw_consumed_wh",
+        translation_key="wpm2_dhw_consumed_wh",
+        native_unit_of_measurement="Wh",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.dhw_consumed_wh
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_evu_raw",
+        translation_key="wpm2_evu_raw",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.evu_raw if api.wpm2_local.profile_signature == 165 else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_pumps_raw",
+        translation_key="wpm2_pumps_raw",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.pumps_raw
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_hp_switch_raw",
+        translation_key="wpm2_hp_switch_raw",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.hp_switch_raw
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_wpm_version",
+        translation_key="wpm2_wpm_version",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.wpm_version
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_iws_version",
+        translation_key="wpm2_iws_version",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.iws_version
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_day",
+        translation_key="wpm2_clock_day",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_day
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_month",
+        translation_key="wpm2_clock_month",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_month
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_year",
+        translation_key="wpm2_clock_year",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_year
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_hour",
+        translation_key="wpm2_clock_hour",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_hour
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_clock_minute",
+        translation_key="wpm2_clock_minute",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.clock_minute
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
+    ),
+    StiebelEltronSensorEntityDescription(
+        key="wpm2_profile_signature",
+        translation_key="wpm2_profile_signature",
+        native_unit_of_measurement=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        modbus_register=lambda api: (
+            api.wpm2_local.profile_signature
+            if api.wpm2_local.profile_signature == 165
+            else None
+        ),
     ),
 ]
 
@@ -1597,6 +2081,15 @@ async def async_setup_entry(
             lambda description: StiebelEltronISGSensor(coordinator, entry, description),
             async_add_devices,
         )
+    if model is ControllerModel.WPM_2 and entry.data.get("wpm2_local_registers", False):
+        async_add_devices([Wpm2ClockSensor(coordinator, entry)])
+        async_add_when_served(
+            entry,
+            "wpm2_local",
+            WPM2_LOCAL_SENSOR_TYPES,
+            lambda description: StiebelEltronISGSensor(coordinator, entry, description),
+            async_add_devices,
+        )
     if model is ControllerModel.LWZ_R290:
         # Only the THZ 7.1 (LWZ_R290) is confirmed on hardware.
         async_add_when_served(
@@ -1612,6 +2105,51 @@ def _fault_status(api: Any) -> bool | None:
     """Return whether the controller reports a fault, next to the active error."""
     status: bool | None = api.system_state.fault_status
     return status
+
+
+class Wpm2ClockSensor(StiebelEltronISGEntity, SensorEntity):
+    """The controller's local wall clock, without timezone/DST guessing."""
+
+    entity_description = SensorEntityDescription(
+        key="wpm2_clock", translation_key="wpm2_clock", icon="mdi:clock-outline"
+    )
+
+    def _clock(self) -> datetime | None:
+
+        if not self.coordinator.offers_component("wpm2_local"):
+            return None
+        if (
+            self.coordinator.get_value(lambda api: api.wpm2_local.profile_signature)
+            != 165
+        ):
+            return None
+        values = [
+            self.coordinator.get_value(lambda api: api.wpm2_local.clock_year),
+            self.coordinator.get_value(lambda api: api.wpm2_local.clock_month),
+            self.coordinator.get_value(lambda api: api.wpm2_local.clock_day),
+            self.coordinator.get_value(lambda api: api.wpm2_local.clock_hour),
+            self.coordinator.get_value(lambda api: api.wpm2_local.clock_minute),
+        ]
+        return clock_datetime(values)
+
+    @property
+    def available(self) -> bool:
+        """Require a valid clock and a successful current poll."""
+        return self.coordinator.last_update_success and self._clock() is not None
+
+    @property
+    def native_value(self) -> str | None:
+        """Show controller wall time without inventing a DST fold."""
+        value = self._clock()
+        return value.strftime("%Y-%m-%d %H:%M") if value is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        """Describe the timezone used by the synchronization button."""
+        return {
+            "clock_timezone": self.coordinator.hass.config.time_zone,
+            "precision": "minute",
+        }
 
 
 class StiebelEltronISGSensor(StiebelEltronISGEntity, SensorEntity):

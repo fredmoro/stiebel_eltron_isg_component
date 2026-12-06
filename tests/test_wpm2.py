@@ -50,9 +50,32 @@ async def test_wpm2_does_not_expose_or_write_generic_reset():
     coordinator._model = ControllerModel.WPM_2
     coordinator.write_component_value = AsyncMock()
     await async_setup_entry(
-        MagicMock(), SimpleNamespace(runtime_data=coordinator), add_entities
+        MagicMock(), SimpleNamespace(runtime_data=coordinator, data={}), add_entities
     )
     add_entities.assert_not_called()
     with pytest.raises(HomeAssistantError, match="not supported on WPM-2"):
         await coordinator.async_reset_heatpump()
     coordinator.write_component_value.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("signature", "bus", "connected", "expected"),
+    [
+        (165, 0, True, True),
+        (None, 0, True, False),
+        (390, 0, True, False),
+        (165, -1, True, False),
+        (165, 0, False, False),
+    ],
+)
+def test_clock_control_requires_signature_bus_and_connection(
+    signature, bus, connected, expected
+):
+    coordinator = StiebelEltronDataCoordinator.__new__(StiebelEltronDataCoordinator)
+    coordinator._model = ControllerModel.WPM_2
+    coordinator.last_update_success = connected
+    coordinator._api = SimpleNamespace(
+        wpm2_clock_control=SimpleNamespace(profile_signature=signature),
+        system_state=SimpleNamespace(bus_status=bus),
+    )
+    assert coordinator.wpm2_clock_write_available is expected
