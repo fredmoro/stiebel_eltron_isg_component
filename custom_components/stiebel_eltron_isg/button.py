@@ -34,6 +34,15 @@ BUTTONS = [
 ]
 
 
+WPM2_BUTTONS = [
+    StiebelEltronISGButtonDescription(
+        key="wpm2_sync_clock",
+        translation_key="wpm2_sync_clock",
+        press_action=lambda coordinator: coordinator.async_sync_wpm2_clock(),
+    )
+]
+
+
 async def async_setup_entry(
     _hass: HomeAssistant,
     entry: StiebelEltronConfigEntry,
@@ -47,14 +56,7 @@ async def async_setup_entry(
                 Wpm2ClockSyncButton(
                     coordinator,
                     entry,
-                    StiebelEltronISGButtonDescription(
-                        key="wpm2_sync_clock",
-                        translation_key="wpm2_sync_clock",
-                        icon="mdi:clock-sync-outline",
-                        press_action=lambda coordinator: (
-                            coordinator.async_sync_wpm2_clock()
-                        ),
-                    ),
+                    WPM2_BUTTONS[0],
                 )
             ])
         return

@@ -66,6 +66,7 @@ _CONTROLLER_VALIDATION_REASONS = {
 _CUSTOM_ICON_TRANSLATION_KEYS = {
     "sensor": {
         "active_error",
+        "wpm2_clock",
         "compressor_starts",
         "extract_air_actual",
         "extract_air_target_flowrate",

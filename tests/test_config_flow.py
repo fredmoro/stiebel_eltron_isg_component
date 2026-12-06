@@ -21,8 +21,12 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.stiebel_eltron_isg.const import DOMAIN, UNIT_ID
 from custom_components.stiebel_eltron_isg.coordinator import CONTROLLER_FAMILIES
 
-USER_INPUT = {CONF_HOST: "1.1.1.1", CONF_PORT: 502}
-RECONFIGURE_INPUT = {CONF_HOST: "2.2.2.2", CONF_PORT: 502}
+USER_INPUT = {CONF_HOST: "1.1.1.1", CONF_PORT: 502, "wpm2_local_registers": False}
+RECONFIGURE_INPUT = {
+    CONF_HOST: "2.2.2.2",
+    CONF_PORT: 502,
+    "wpm2_local_registers": False,
+}
 DHCP_DISCOVERY = DhcpServiceInfo(
     ip="1.1.1.2",
     hostname="servicewelt",

@@ -70,6 +70,8 @@ _WRITE_FIELD_ATTRIBUTES = (
 # be spliced into one of these are covered through their parent;
 # ``test_every_description_is_covered`` fails if one is missed entirely.
 _DESCRIPTION_LISTS: list[tuple[str, str, list[Any]]] = [
+    ("WPM2_LOCAL_SENSOR_TYPES", "wpm2", sensor.WPM2_LOCAL_SENSOR_TYPES),
+    ("WPM2_CLOCK_SENSOR_TYPES", "wpm2", sensor.WPM2_CLOCK_SENSOR_TYPES),
     ("WPM2_DIAGNOSTIC_SENSOR_TYPES", "wpm2", sensor.WPM2_DIAGNOSTIC_SENSOR_TYPES),
     ("WPM2_BINARY_SENSOR_TYPES", "wpm2", binary_sensor.WPM2_BINARY_SENSOR_TYPES),
     ("NUMBER_TYPES_WPM", WPM, number.NUMBER_TYPES_WPM),

@@ -427,6 +427,14 @@
             },
             "ventilation_air_target_flow_rate": {
                 "default": "mdi:fan"
+            },
+            "wpm2_clock": {
+                "default": "mdi:clock-outline"
+            }
+        },
+        "button": {
+            "wpm2_sync_clock": {
+                "default": "mdi:clock-sync-outline"
             }
         }
     }

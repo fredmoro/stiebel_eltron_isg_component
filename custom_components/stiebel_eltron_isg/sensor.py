@@ -2107,12 +2107,15 @@ def _fault_status(api: Any) -> bool | None:
     return status
 
 
+WPM2_CLOCK_SENSOR_TYPES = [
+    SensorEntityDescription(key="wpm2_clock", translation_key="wpm2_clock")
+]
+
+
 class Wpm2ClockSensor(StiebelEltronISGEntity, SensorEntity):
     """The controller's local wall clock, without timezone/DST guessing."""
 
-    entity_description = SensorEntityDescription(
-        key="wpm2_clock", translation_key="wpm2_clock", icon="mdi:clock-outline"
-    )
+    entity_description = WPM2_CLOCK_SENSOR_TYPES[0]
 
     def _clock(self) -> datetime | None:
 
